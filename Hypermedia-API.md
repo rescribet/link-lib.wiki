@@ -1,16 +1,12 @@
 # Writing Linked Data
 
-In short, Link provides an API to write linked data by calling a resource of type <schema:Action> with a graph as its
-optional argument. This is a first implementation, holes in the specification will be filled as the project develops.
+In short, Link provides an API to write linked data by calling a resource of type <schema:Action> with a graph as its argument (optional). This is a first implementation, holes in the specification will be filled as the project develops.
 
 ### Hypermedia actions
 
-The library exposes the `execActionByIRI` method which can be used to execute [schema:Action](http://schema.org/Action)
-resources to write data to a service driven by hypermedia. The schema.org model isn't very specific about how to
-actually implement the model so we've done some assumptions as to how the system will work.
+The library exposes the `execActionByIRI` method which can be used to execute [schema:Action](http://schema.org/Action) resources to write data to a service driven by hypermedia. The schema.org model isn't very specific about how to actually implement the model so we've done some assumptions as to how the system will work.
 
-Let's say you have a resource about mt. Everest which has a <schema:potentialAction> to some <schema:CreateAction> with
-an associated entry point which you want to add a new image to.
+Let's say you have a resource about mt. Everest which has a <schema:potentialAction> to some <schema:CreateAction> with an associated entry point which you want to add a new image to.
 
 ```text/turtle
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -31,17 +27,13 @@ an associated entry point which you want to add a new image to.
   schema:name "Add picture" .
 ```
 
-The difference between the action and the entry point is somewhat arbitrary, but basically the action describes what
-happens and the entry point how it should happen.
+The difference between the action and the entry point is somewhat arbitrary, but basically the action describes what happens and the entry point how it should happen.
 
-We diverge a little from schema here by using <schema:url> over <schema:urlTemplate> since schema doesn't specify how to
-fill the template (the google examples don't  even use a template, but a plain string, so let's just use <schema:url>).
+We diverge a little from schema here by using <schema:url> over <schema:urlTemplate> since schema doesn't specify how to fill the template (the google examples don't  even use a template, but a plain string, so let's just use <schema:url>).
 
 #### Setting up the request
 
-The only part missing (for non-trivial requests) is the actual body. The graph is created from a plain JS object passed
-to the function (call the low-level function in `LinkedDataAPI` directly to pass a custom graph). How to resolve the 
-appropriate fields in the object is currently unspecified.
+The only part missing (for non-trivial requests) is the actual body. The graph is created from a plain JS object passed to the function (call the low-level function in `LinkedDataAPI` directly to pass a custom graph). How to resolve the appropriate fields in the object is currently unspecified.
 
 So lets execute our function with an object with an attached file;
 
@@ -50,8 +42,7 @@ const lrs = new LinkedRenderStore();
 const action = defaultNS.ex('location/everest/pictures/create')
 
 /**
-* See [DataToGraph](https://github.com/fletcher91/link-lib/blob/master/src/processor/DataToGraph.ts) for the conversion
-* logic.
+* See [DataToGraph](https://github.com/fletcher91/link-lib/blob/master/src/processor/DataToGraph.ts) for the conversion logic.
 */
 const data = {
   'http://schema.org/name': 'My everest picture',
@@ -64,9 +55,7 @@ const data = {
 }
 ```
 
-The key names for the data object are processed by
-[LinkedRenderStore#expandProperty](https://fletcher91.github.io/link-lib/classes/linkedrenderstore.html#expandproperty),
-so it is very lenient with resolving the input to NamedNode's.
+The key names for the data object are processed by [LinkedRenderStore#expandProperty](https://fletcher91.github.io/link-lib/classes/linkedrenderstore.html#expandproperty), so it is very lenient with resolving the input to NamedNode's.
 
 #### Executing the request
 
@@ -80,9 +69,7 @@ console.log(`Created new resource with iri ${result.iri} and statements ${result
 ```
 
 By now, if the request was successful, the picture has been uploaded to the service (and probably added to the
-collection) visible for all. The IRI of the created resource will be retrieved from the Location header. Normally, the
-client implements some post-request processing in order to update the client state to e.g. redirect to the parent
-resource and display the created picture. Further information about state-changes are be described in the chapter below.
+collection) visible for all. The IRI of the created resource will be retrieved from the Location header. Normally, the client implements some post-request processing in order to update the client state to e.g. redirect to the parent resource and display the created picture. Further information about state-changes are be described in the chapter below.
 
 We currently use a multipart form body to fulfill non-GET requests, where the main resource is marked as
 <ll:targetResource>* and additional attached files have some other IRI** (currently <ll:blobs/[random-21-char-string]>).
@@ -94,24 +81,15 @@ We currently use a multipart form body to fulfill non-GET requests, where the ma
   
 #### State changes
 
-Generally, the current paradigm is to program logic on what to do after some request is done, based on the status code
-and the body (display a message, redirect the user, update counters, etc.). Though this is supported with 
+Generally, the current paradigm is to program logic on what to do after some request is done, based on the status code and the body (display a message, redirect the user, update counters, etc.). Though this is supported with 
 `execActionByIRI`, it is somewhat of an anti-pattern to duplicate such logic or to [change the language of the
 back-end](https://en.wikipedia.org/wiki/Isomorphic_JavaScript) to share code.
 
-Link has a somewhat different approach to updating the client-side state. By viewing the back-end service as a basic
-state-machine and the client application as a reflection of the application state, the back-end in essence can be viewed
-as a function with some side-effects. We place a constraint on the server that it SHOULD send back the side-effects it
-created in order to fulfill the request, the front-end can then process those side-effects causing the client to be in
-sync with the server again.
+Link has a somewhat different approach to updating the client-side state. By viewing the back-end service as a basic state-machine and the client application as a reflection of the application state, the back-end in essence can be viewed as a function with some side-effects. We place a constraint on the server that it SHOULD send back the side-effects it created in order to fulfill the request, the front-end can then process those side-effects causing the client to be in sync with the server again.
 
-So in short, the server should send a delta of the server state before and after the request was processed. The default
-behaviour is to add all the statements returned by the server, so if a resource was created, its triples should be sent
-back to the client. When data was changed or deleted*, the statements should be contained in a named graph to indicate to
-the client that the matching statements should be removed (<ll:remove>).
+So in short, the server should send a delta of the server state before and after the request was processed. The default behaviour is to add all the statements returned by the server, so if a resource was created, its triples should be sent back to the client. When data was changed or deleted*, the statements should be contained in a named graph to indicate to the client that the matching statements should be removed (<ll:remove>).
 
-Back to our example, the server will probably return the new resource and some information about the collection it was
-added to;
+Back to our example, the server will probably return the new resource and some information about the collection it was added to;
 
 ```
 HTTP/1.1 201 CREATED
@@ -148,8 +126,5 @@ Content-Type: application/trig
 }
 ```
 
-\* The API to describe updates to data isn't stable yet, since the current version requires the server to know which
-value the object of the client store was (or make some assumptions like `count - 1` or the previous stored value) which
-doesn't scale. Later specifications will probably make use of the PUT v PATCH semantics and more advanced bindings to
-the underlying RDF store so we can process the statements of a response before they are added to the store by the
+\* The API to describe updates to data isn't stable yet, since the current version requires the server to know which value the object of the client store was (or make some assumptions like `count - 1` or the previous stored value) which doesn't scale. Later specifications will probably make use of the PUT v PATCH semantics and more advanced bindings to the underlying RDF store so we can process the statements of a response before they are added to the store by the
 response parsers.
