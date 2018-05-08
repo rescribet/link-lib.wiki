@@ -1,6 +1,6 @@
 # Writing Linked Data
 
-In short, Link provides an API to write linked data by calling a resource of type <schema:Action> with a graph as its argument (optional). This is a first implementation, holes in the specification will be filled as the project develops.
+In short, Link provides an API to write linked data by calling a resource of type [<schema:Action>](http://schema.org/Action) with a graph as its argument (optional). This is a first implementation, holes in the specification will be filled as the project develops.
 
 ## Hypermedia actions
 
@@ -57,7 +57,7 @@ const data = {
 
 The key names for the data object are processed by [LinkedRenderStore#expandProperty](https://fletcher91.github.io/link-lib/classes/linkedrenderstore.html#expandproperty), so it is very lenient with resolving the input to NamedNode's.
 
-#### Executing the request
+## Executing the request
 
 Now that we have a request description and the appropriate graph, we can tell the LRS to execute the request;
 
@@ -79,7 +79,7 @@ We currently use a multipart form body to fulfill non-GET requests, where the ma
 \** Blank nodes can't be used since we need to refer to the item in the form-data, but the parser may rename
   blank nodes server-side creating a mismatch
   
-#### State changes
+## Processing state changes
 
 Generally, the current paradigm is to add application code on what to do after some request is done, usually based on the status code and the body (display a message, redirect the user, update counters, etc.). Though this is supported with [`execActionByIRI`](https://fletcher91.github.io/link-lib/classes/linkedrenderstore.html#execactionbyiri), it is somewhat of an anti-pattern to duplicate such logic or to [change the language of the back-end](https://en.wikipedia.org/wiki/Isomorphic_JavaScript) to mitigate code duplication.
 
