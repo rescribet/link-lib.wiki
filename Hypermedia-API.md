@@ -81,11 +81,9 @@ We currently use a multipart form body to fulfill non-GET requests, where the ma
   
 #### State changes
 
-Generally, the current paradigm is to program logic on what to do after some request is done, based on the status code and the body (display a message, redirect the user, update counters, etc.). Though this is supported with 
-`execActionByIRI`, it is somewhat of an anti-pattern to duplicate such logic or to [change the language of the
-back-end](https://en.wikipedia.org/wiki/Isomorphic_JavaScript) to share code.
+Generally, the current paradigm is to add application code on what to do after some request is done, usually based on the status code and the body (display a message, redirect the user, update counters, etc.). Though this is supported with [`execActionByIRI`](https://fletcher91.github.io/link-lib/classes/linkedrenderstore.html#execactionbyiri), it is somewhat of an anti-pattern to duplicate such logic or to [change the language of the back-end](https://en.wikipedia.org/wiki/Isomorphic_JavaScript) to mitigate code duplication.
 
-Link has a somewhat different approach to updating the client-side state. By viewing the back-end service as a basic state-machine and the client application as a reflection of the application state, the back-end in essence can be viewed as a function with some side-effects. We place a constraint on the server that it SHOULD send back the side-effects it created in order to fulfill the request, the front-end can then process those side-effects causing the client to be in sync with the server again.
+This library takes the recent uptake in functional concepts in front-end design (by the likes of elm and react) to be extended to the server-client model (Coming full-circle to Fieldings HATEOAS). The back-end is a state machine which can be transitioned by executing requests. The front-end is seen as a function with 2 arguments; the server state and the application state. When a request is done, the server state is mutated, which causes our front-end to be out of sync, so we place a constraint on the server that it SHOULD send back the side-effects it created in order to fulfill the request, the front-end can then process those side-effects causing the client to be in sync with the server, and the user can execute the next request.
 
 So in short, the server should send a delta of the server state before and after the request was processed. The default behaviour is to add all the statements returned by the server, so if a resource was created, its triples should be sent back to the client. When data was changed or deleted*, the statements should be contained in a named graph to indicate to the client that the matching statements should be removed (<ll:remove>).
 
