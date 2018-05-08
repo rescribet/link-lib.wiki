@@ -1,6 +1,10 @@
-# Writing Linked Data
-
 In short, Link provides an API to write linked data by calling a resource of type [<schema:Action>](http://schema.org/Action) with a graph as its argument (optional). This is a first implementation, holes in the specification will be filled as the project develops.
+
+Though generality is kept in mind building this library, it places some requirements on the targeted API;
+
+* The API should be a Linked Data serving RESTful API (So it should return some LD format like turtle, nquads, JSON-LD).
+* Each IRI SHOULD be a URL. All resources should be fetchable on their own IRI, subresources (#subdoc) or blank nodes should always be included in the resource which mentions them.
+    
 
 ## Hypermedia actions
 
