@@ -8,7 +8,7 @@ Though generality is kept in mind building this library, it places some requirem
 
 ## Hypermedia actions
 
-The library exposes the `execActionByIRI` method which can be used to execute [schema:Action](http://schema.org/Action) resources to write data to a service driven by hypermedia. The schema.org model isn't very specific about how to actually implement the model so we've done some assumptions as to how the system will work.
+The library exposes the [`execActionByIRI`](https://fletcher91.github.io/link-lib/classes/linkedrenderstore.html#execactionbyiri) method which can be used to execute [schema:Action](http://schema.org/Action) resources to write data to a service driven by hypermedia. The schema.org model isn't very specific about how to actually implement the model so we've done some assumptions as to how the system will work.
 
 Let's say you have a resource about mt. Everest which has a <schema:potentialAction> to some <schema:CreateAction> with an associated entry point which you want to add a new image to.
 
