@@ -4,7 +4,8 @@ Though generality is kept in mind building this library, it places some requirem
 
 * The API should be a Linked Data serving RESTful API (So it should return some LD format like turtle, nquads, JSON-LD).
 * Each IRI SHOULD be a URL. All resources should be fetchable on their own IRI, subresources (#subdoc) or blank nodes should always be included in the resource which mentions them.
-    
+
+To read data, these are the only requirements. To create an interactive experience, additional mechanisms are explained below.
 
 ## Hypermedia actions
 
