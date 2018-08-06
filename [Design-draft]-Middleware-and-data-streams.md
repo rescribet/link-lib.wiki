@@ -60,4 +60,6 @@ So on one extreme there is domain-only state; all the arguments possibly includi
 
 Since simplicity, consistency and predictability are desirable features when in comes to application reasoning, it makes sense to require the middleware to act as a pure function. This however limits the possibilities for implementing more powerful middlewares, i.e. allowing both reading _and_ writing to the store (the domain).
 
-Acquiring consistent behaviour across time while keeping powerful possibilities, if possible, would therefore require some constraints as to what a middleware may do in order to process an action.
+Acquiring consistent behaviour across time while keeping powerful possibilities, if possible, would therefore require some constraints as to what a middleware may do in order to process an action. It is self-evident that if subsequent middleware layers read and write to the same data as the normal application works on, inconsistent behaviour will arise since middleware operations aren't timed to other read-write operations (like the fetcher).
+
+So if the store is to be used in processing (to enable advanced possibilities) it must be guaranteed that the result of each layer is a function of either the arguments, or a externally write-protected resource in the store.
