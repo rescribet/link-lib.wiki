@@ -90,6 +90,7 @@ Free-form - The simplest version would be a POJsO, a basic Object on which eithe
 Pros:
 - High performance; basic JS objects are very cheap to instantiate and pass around.
 - Simple and versatile; accessing and writing data is straightforward JS.
+
 Cons:
 - Key collisions; the freedom of a JS object can also create collisions if different action sets/middlewares don't namespace their instance data.
 - Non-ld; semantics about the (action) data are lost without an accompanying action vocabulary.
@@ -99,6 +100,7 @@ Graph - In resolving name collisions and semantic loss, an action specific graph
 Pros:
 - Consistent; It fits the underlying paradigm since it uses an RDF store to resolve arguments.
 - Well-defined; Barr the subject of the arguments list (if any), basic RDF semantics will apply to calling functions preventing name collisions (and theoretically, inconsistent implementations).
+
 Cons:
 - Slow/clunky; An entire graph has to be instantiated and later searched in order to pass a basic string argument.
 
@@ -108,6 +110,7 @@ If the arguments are to be constraint into either a single resource or a single 
 Pros:
 - Uses already present objects; the store is already instantiated and made available to each middleware for access, which would reduce the arguments list to a single IRI. A blank node for application actions, a named node for server-prepared actions, or a data-less named node for methods without arguments (though hard to discern when the action should be resolved).
 - Highly interactive; The argument object (and possibly the status) can be read by the views while it's executing.
+
 Cons:
 - Mixes data and action context; For deterministic results, parts of the store should be shielded from modification during execution, which might require deep changes to rdflib.
 
