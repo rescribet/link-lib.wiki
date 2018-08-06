@@ -54,7 +54,7 @@ When using a predetermined stack with observable streams, the pipes have to be s
 
 #### Shared state
 
-Each middleware is able to transform incoming actions, create side-effects, and create new (ad-hoc) actions. Roughly three function types exist (AFAIK, I'm no mathematician), _pure functions_ which use their arguments to produce a result, _methods_ which consume a domain to produce their result (or modify the domain directly), and combinations of those two. So the primary methods for passing state into a function would either be having arguments or access to the domain.
+Each middleware is able to transform incoming actions, create side-effects (I/O), and create new (ad-hoc) actions. Roughly three function types exist (AFAIK, I'm no mathematician), _pure functions_ which use their arguments to produce a result, _methods_ which consume a domain to produce their result (or modify the domain directly), and combinations of those two. So the primary methods for passing state into a function would either be having arguments or access to the domain.
 
 So on one extreme there is domain-only state; all the arguments possibly including the function name have to be prepared in the store before execution by creating an execution context object. And on the other hand, passing all arguments as literal arguments to the middleware.
 
@@ -62,4 +62,4 @@ Since simplicity, consistency and predictability are desirable features when in 
 
 Acquiring consistent behaviour across time while keeping powerful possibilities, if possible, would therefore require some constraints as to what a middleware may do in order to process an action. It is self-evident that if subsequent middleware layers read and write to the same data as the normal application works on, inconsistent behaviour will arise since middleware operations aren't timed to other read-write operations (like the fetcher).
 
-So if the store is to be used in processing (to enable advanced possibilities) it must be guaranteed that the result of each layer is a function of either the arguments, or a externally write-protected resource in the store.
+So if the store is to be used in processing (to enable advanced possibilities) it must be guaranteed that the (functional) result of each layer is a function of either the arguments, or an externally write-protected resource in the store. To acquire isolation in each layer and thus that inter-action execution flow stays consistent across store changes, layers are free to access the store but can't use the data for the purpose of changing execution flow. In other words, all execution path dependent data must fall within the functional context, which means that the code-path of each event will be deterministic, but that resulting changes to the store and I/O are (possibly) not.
