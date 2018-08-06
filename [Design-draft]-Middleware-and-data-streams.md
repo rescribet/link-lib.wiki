@@ -30,13 +30,34 @@ Requires breaking implementation changes:
      `changeBuffer` implementation might be rewritten as as a (top-level) buffered stream propagating data
      changes in the system, with the ability to manually emit a closing notifier.
 
-## Basic stack
+### Basic stack
 Development only middlewares are denoted with the capital letter d.
 
 |        stack          |         consumes          |      produces           |
 |-----------------------|---------------------------|-------------------------|
-|        exec()         |           n/a             | literal value or pomise |
+|        exec()         |           n/a             |   literal or promise    |
 |D    action logger     |        all actions        |         n/a             |
 |     DataProcessor     |    ll:network/* actions   |  ll:store/* actions     |
 |       RDFStore        |     ll:store/* actions    |    ll:dataUpdate        |
 |    ontola actions     |     ontola:* actions      |         ?               |
+
+
+### Functional considerations
+
+#### Stacking
+
+Should each middleware call the next like in redux/express/koa, or should the stack be predetermined?
+
+When using a (classical) next-call based approach, each middleware is responsible for calling the `next` function. In redux, the middleware is expected to pass the current value. Opposite from koa, where each middleware seems to have pre-bound arguments to ensure consistency (arguably against a small run-time cost) in which state changes are mediated via a context object. The redux model allows any middleware to propagate ad-hoc events.
+
+When using a predetermined stack with observable streams, the pipes have to be set up ahead of time and therefore _must_ define their switching logic in a declarative manner, possibly resulting in more readable/predictable and performant behaviour.
+
+#### Shared state
+
+Each middleware is able to transform incoming actions, create side-effects, and create new (ad-hoc) actions. Roughly three function types exist (AFAIK, I'm no mathematician), _pure functions_ which use their arguments to produce a result, _methods_ which consume a domain to produce their result (or modify the domain directly), and combinations of those two. So the primary methods for passing state into a function would either be having arguments or access to the domain.
+
+So on one extreme there is domain-only state; all the arguments possibly including the function name have to be prepared in the store before execution by creating an execution context object. And on the other hand, passing all arguments as literal arguments to the middleware.
+
+Since simplicity, consistency and predictability are desirable features when in comes to application reasoning, it makes sense to require the middleware to act as a pure function. This however limits the possibilities for implementing more powerful middlewares, i.e. allowing both reading _and_ writing to the store (the domain).
+
+Acquiring consistent behaviour across time while keeping powerful possibilities, if possible, would therefore require some constraints as to what a middleware may do in order to process an action.
