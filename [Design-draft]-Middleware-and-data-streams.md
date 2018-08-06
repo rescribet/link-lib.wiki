@@ -81,11 +81,12 @@ This method, like the others can be implemented with further constraints (e.g. r
 
 Pros: 
 - Very high performance: each argument can be fully optimized to the action (e.g. passing a `SharedArrayBuffer` for threaded calculations).
+
 Cons:
 - Highly specific: middleware can't make assumptions on the function context making implementing generic functions difficult. Can possibly be mitigated by pre-defining actions in a vocabulary with a specialized ontology.
 
 ##### Context argument
-Free-form - The simplest version would be a POJsO, a basic Object on which either well-known or action-specific attributes can be written and used across layers using plain JS.
+_Plain object_ - The simplest version would be a POJsO, a basic Object on which either well-known or action-specific attributes can be written and used across layers using plain JS.
 
 Pros:
 - High performance; basic JS objects are very cheap to instantiate and pass around.
@@ -95,7 +96,7 @@ Cons:
 - Key collisions; the freedom of a JS object can also create collisions if different action sets/middlewares don't namespace their instance data.
 - Non-ld; semantics about the (action) data are lost without an accompanying action vocabulary.
 
-Graph - In resolving name collisions and semantic loss, an action specific graph can be passed with the action which contains the data needed to process the action.
+_Graph_ - In resolving name collisions and semantic loss, an action specific graph can be passed with the action which contains the data needed to process the action.
 
 Pros:
 - Consistent; It fits the underlying paradigm since it uses an RDF store to resolve arguments.
