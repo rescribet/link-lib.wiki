@@ -1,3 +1,10 @@
+## Current RDFlib implementation
+RDFlib allows for actions to be executed on certain data changes, called `propertyActions`. These are callback which can be registered for when statements containing predefined predicate IRI's enter the store. This allows for reasoning on triple-level data and other operations on new data.
+
+Though suitable for basic inferencing because it executes code directly when a new triple hits the store, it becomes difficult when needing to calculate changes over larger transactions in the store (say, a parsed response) since it's unknown whether the transaction finished. Though the end-user can replicate behaviour by callbacks/chaining, it cannot be ensured that all new data is processed while performing operations on the entire dataset without running queries.
+
+## Current Link implementation
+
 The action execution system is limited to schema:Action objects that result in network requests. Though this allows the system to declaratively describe the hypermedia system through the same mechanism as is the data, it doesn't allow for more dynamic operations on the data store.
 
 The most simple solution is allowing the action handler to be swapped by the end-user, though this would either result in a very capability-limited system or the emergence of one behemoth implementation or just another abstraction library, since the ability to share and complement implementations of different data-transforming modules dramatically increases the usefulness of the system (as proven in numerous libraries such as redux, express/koa, and others).
@@ -57,7 +64,7 @@ When using a predetermined stack with observable streams, the pipes have to be s
 
 Each middleware is able to transform incoming actions, create side-effects (I/O), and create new (ad-hoc) actions. Roughly three function types exist (AFAIK, I'm no mathematician), _pure functions_ which use their arguments to produce a result, _methods_ which consume a domain to produce their result (or modify the domain directly), and combinations of those two. So the primary methods for passing state into a function would either be having arguments or access to the domain.
 
-The mechanism by which arguments are consumed is inherently coupled to the programming interface. Different actions would require different argument types (e.g. a logging system which is generic, delta update processing which might accept a `Response`, or an schema:Action processor which accepts a request body graph), but every middleware should ideally be able to interpret the arguments in order to enable more powerful behaviour (e.g. preventing a seperate 'graph logger' and 'response logger'). The mechanism for executing actions and optionally passing arguments should be uniform yet simple (just the IRI should suffice).
+The mechanism by which arguments are consumed is inherently coupled to the programming interface. Different actions would require different argument types (e.g. a logging system which is generic, delta update processing which might accept a `Response`, or an schema:Action processor which accepts a request body graph), but every middleware should ideally be able to interpret the arguments in order to enable more powerful behaviour (e.g. preventing a separate 'graph logger' and 'response logger'). The mechanism for executing actions and optionally passing arguments should be uniform yet simple (just the IRI should suffice).
 
 #### Arguments and consistency
 
@@ -94,7 +101,7 @@ Pros:
 
 Cons:
 - Key collisions; the freedom of a JS object can also create collisions if different action sets/middlewares don't namespace their instance data.
-- Non-ld; semantics about the (action) data are lost without an accompanying action vocabulary.
+- Non-LD; semantics about the (action) data are lost without an accompanying action vocabulary.
 
 _Graph_ - In resolving name collisions and semantic loss, an action specific graph can be passed with the action which contains the data needed to process the action.
 
