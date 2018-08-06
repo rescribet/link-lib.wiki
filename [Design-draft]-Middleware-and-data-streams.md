@@ -12,7 +12,9 @@ Use cases:
  - Logging data requests
  - Batching data requests
  - Implementing (virtual) resource executors
- - Create side-effects / chain implementation?
+ - Create side-effects / [chain](https://github.com/fletcher91/chain) implementation?
+ - Cross-thread/worker communication and processing.
+ - Consistent transformation of server-provided data (i.e. namespace transformation, local counter-cache generation).
  - Replace current middleware with redux-observable epic - So we can push version actions via a uniform interface
 
 Replaced method entrypoints:
@@ -30,7 +32,7 @@ Requires breaking implementation changes:
      `changeBuffer` implementation might be rewritten as as a (top-level) buffered stream propagating data
      changes in the system, with the ability to manually emit a closing notifier.
 
-### Basic stack
+### Stacking - example
 Development only middlewares are denoted with the capital letter d.
 
 |        stack          |         consumes          |      produces           |
@@ -41,10 +43,7 @@ Development only middlewares are denoted with the capital letter d.
 |       RDFStore        |     ll:store/* actions    |    ll:dataUpdate        |
 |    ontola actions     |     ontola:* actions      |         ?               |
 
-
-### Functional considerations
-
-#### Stacking
+### Stacking - functional considerations
 
 Should each middleware call the next like in redux/express/koa, or should the stack be predetermined?
 
@@ -52,9 +51,15 @@ When using a (classical) next-call based approach, each middleware is responsibl
 
 When using a predetermined stack with observable streams, the pipes have to be set up ahead of time and therefore _must_ define their switching logic in a declarative manner, possibly resulting in more readable/predictable and performant behaviour.
 
-#### Shared state
+### Shared state
+
+#### Considerations
 
 Each middleware is able to transform incoming actions, create side-effects (I/O), and create new (ad-hoc) actions. Roughly three function types exist (AFAIK, I'm no mathematician), _pure functions_ which use their arguments to produce a result, _methods_ which consume a domain to produce their result (or modify the domain directly), and combinations of those two. So the primary methods for passing state into a function would either be having arguments or access to the domain.
+
+The mechanism by which arguments are consumed is inherently coupled to the programming interface. Different actions would require different argument types (e.g. a logging system which is generic, delta update processing which might accept a `Response`, or an schema:Action processor which accepts a request body graph), but every middleware should ideally be able to interpret the arguments in order to enable more powerful behaviour (e.g. preventing a seperate 'graph logger' and 'response logger'). The mechanism for executing actions and optionally passing arguments should be uniform yet simple (just the IRI should suffice).
+
+#### Arguments and consistency
 
 So on one extreme there is domain-only state; all the arguments possibly including the function name have to be prepared in the store before execution by creating an execution context object. And on the other hand, passing all arguments as literal arguments to the middleware.
 
@@ -63,3 +68,48 @@ Since simplicity, consistency and predictability are desirable features when in 
 Acquiring consistent behaviour across time while keeping powerful possibilities, if possible, would therefore require some constraints as to what a middleware may do in order to process an action. It is self-evident that if subsequent middleware layers read and write to the same data as the normal application works on, inconsistent behaviour will arise since middleware operations aren't timed to other read-write operations (like the fetcher).
 
 So if the store is to be used in processing (to enable advanced possibilities) it must be guaranteed that the (functional) result of each layer is a function of either the arguments, or an externally write-protected resource in the store. To acquire isolation in each layer and thus that inter-action execution flow stays consistent across store changes, layers are free to access the store but can't use the data for the purpose of changing execution flow. In other words, all execution path dependent data must fall within the functional context, which means that the code-path of each event will be deterministic, but that resulting changes to the store and I/O are (possibly) not.
+
+#### Arguments; Argument list V context argument V data context
+
+Three different models are considered in executing actions;
+* Argument list - Each execution request consists of an array, starting with the function IRI and optional arguments following.
+* Context argument - Each execution request consists of two arguments, the action IRI and a (writable?) context object on which additional information to execute the action is stored.
+* Data context - Like the context argument, but the second argument is an IRI as well (or blank node) to an in-store resource holding the execution arguments.
+
+##### Argument list
+This method, like the others can be implemented with further constraints (e.g. required argument order, constraints on the shape), but that would basically make for the context argument design. So the argument definition is completely open to the action.
+
+Pros: 
+- Very high performance: each argument can be fully optimized to the action (e.g. passing a `SharedArrayBuffer` for threaded calculations).
+Cons:
+- Highly specific: middleware can't make assumptions on the function context making implementing generic functions difficult. Can possibly be mitigated by pre-defining actions in a vocabulary with a specialized ontology.
+
+##### Context argument
+Free-form - The simplest version would be a POJsO, a basic Object on which either well-known or action-specific attributes can be written and used across layers using plain JS.
+
+Pros:
+- High performance; basic JS objects are very cheap to instantiate and pass around.
+- Simple and versatile; accessing and writing data is straightforward JS.
+Cons:
+- Key collisions; the freedom of a JS object can also create collisions if different action sets/middlewares don't namespace their instance data.
+- Non-ld; semantics about the (action) data are lost without an accompanying action vocabulary.
+
+Graph - In resolving name collisions and semantic loss, an action specific graph can be passed with the action which contains the data needed to process the action.
+
+Pros:
+- Consistent; It fits the underlying paradigm since it uses an RDF store to resolve arguments.
+- Well-defined; Barr the subject of the arguments list (if any), basic RDF semantics will apply to calling functions preventing name collisions (and theoretically, inconsistent implementations).
+Cons:
+- Slow/clunky; An entire graph has to be instantiated and later searched in order to pass a basic string argument.
+
+##### Data context
+If the arguments are to be constraint into either a single resource or a single graph, the main store can be used in order to prepare the action and provide the execution context. The argument data will sit next to the data proper, but should be shielded from external modification once execution has been started.
+
+Pros:
+- Uses already present objects; the store is already instantiated and made available to each middleware for access, which would reduce the arguments list to a single IRI. A blank node for application actions, a named node for server-prepared actions, or a data-less named node for methods without arguments (though hard to discern when the action should be resolved).
+- Highly interactive; The argument object (and possibly the status) can be read by the views while it's executing.
+Cons:
+- Mixes data and action context; For deterministic results, parts of the store should be shielded from modification during execution, which might require deep changes to rdflib.
+
+##### Arguments; conclusion
+None yet, but there might be some combination of the above methods which give the right trade-offs for multiple use-cases.
