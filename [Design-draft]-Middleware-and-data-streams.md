@@ -2,7 +2,7 @@ The action execution system is limited to schema:Action objects that result in n
 
 The most simple solution is allowing the action handler to be swapped by the end-user, though this would either result in a very capability-limited system or the emergence of one behemoth implementation or just another abstraction library, since the ability to share and complement implementations of different data-transforming modules dramatically increases the usefulness of the system (as proven in numerous libraries such as redux, express/koa, and others).
 
-## Initial solution: middleware
+## Proposed solution: middleware
 
 Maybe `execActionByIRI` just inputs the IRI+args into a pipeline of connected middlewares. Each middleware in turn may transform the input and pass the result to the next middleware.
 
