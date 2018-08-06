@@ -9,9 +9,9 @@ Maybe `execActionByIRI` just inputs the IRI+args into a pipeline of connected mi
 Possible signature: (lrs: LinkedRenderStore) => (nextPipe: Observable) => value$;
 
 Use cases:
+ - Implementing (virtual) resource executors (current schema:action system, logout)
  - Logging data requests
  - Batching data requests
- - Implementing (virtual) resource executors
  - Create side-effects / [chain](https://github.com/fletcher91/chain) implementation?
  - Cross-thread/worker communication and processing.
  - Consistent transformation of server-provided data (i.e. namespace transformation, local counter-cache generation).
