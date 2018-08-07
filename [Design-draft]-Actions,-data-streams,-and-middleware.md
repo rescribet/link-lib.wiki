@@ -37,15 +37,26 @@ When using streaming parsers, the results would be introduced into the store one
 There might be an option to define two middleware types, streaming and block middleware. The streaming middleware takes a triple stream and are run while data is entering the store, the block middleware are run after a transaction has been parsed but before it is committed. This however requires the ability to run (possibly parallel) transactions, support for which (to the best of my knowledge) is lacking.
 
 ### Stacking - example
-Development only middlewares are denoted with the capital letter d.
+Since rdflib support is not assumed, these are Link/ontola specific, the `DataProcessor` and `RDFStore` are wrappers around `Fetcher` and `IndexedFormula` respectively. 
 
-|        stack          |         consumes          |      produces           |
+Development-only middlewares are denoted with the capital letter d.
+
+|        stack          |         consumes          |        produces         |
 |-----------------------|---------------------------|-------------------------|
-|        exec()         |           n/a             |   literal or promise    |
-|D    action logger     |        all actions        |         n/a             |
-|     DataProcessor     |    ll:network/* actions   |  ll:store/* actions     |
-|       RDFStore        |     ll:store/* actions    |    ll:dataUpdate        |
-|    ontola actions     |     ontola:* actions      |         ?               |
+|D    action logger     |        all actions        |     console output      |
+|D  performance logger  |        all actions        |     console output      |
+|    ontola actions     |         ontola:*          |          any            |
+|    DataProcessor      |        ll:network/*       |       ll:store/*        |
+|     Linked-Delta      | ll:add,replace,delete etc |       ll:store/*        |
+|       RDFStore        |        ll:store/*         |      data changes       |
+
+Where
+- The action logger would log the action to the console or some debugging service and call next.
+- The performance logger starts a timer calls next waits to yield and then log the time taken.
+- The ontola actions handler consumes application-specific tasks such as triggering sign-out.
+- The DataProcessor would allow current methods such as `getEntity` to be called
+- The Linked-Delta handler automatically processes all [linked-delta graph](https://github.com/argu-co/linked-delta) triples.
+- The RDFStore commits triples to the store, possibly with transaction management.
 
 ### Stacking - functional considerations
 Should each middleware call the next like in redux/express/koa, or should the stack be predetermined?
