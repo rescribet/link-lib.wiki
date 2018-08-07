@@ -1,7 +1,7 @@
 ## Current RDFlib implementation
 RDFlib allows for actions to be executed on certain data changes, called `propertyActions`. These are callback which can be registered for when statements containing predefined predicate IRI's enter the store. This allows for reasoning on triple-level data and other operations on new data.
 
-Though suitable for basic inferencing because it executes code directly when a new triple hits the store, it becomes difficult when needing to calculate changes over larger transactions in the store (say, a parsed response) since it's unknown whether the transaction finished. Though the end-user can replicate behaviour by callbacks/chaining, it cannot be ensured that all new data is processed while performing operations on the entire dataset without running queries.
+Though suitable for basic inferencing because it executes code directly when a new triple hits the store, it becomes difficult when needing to calculate changes over larger sets or transactions in the store (say, a parsed response) since it's unknown whether the transaction finished at the time of processing. Though the end-user can replicate behaviour by callbacks/chaining, it cannot be properly ensured that all new data is processed while performing operations on the entire dataset without running queries.
 
 ## Current Link implementation
 
@@ -113,7 +113,7 @@ Cons:
 - Slow/clunky; An entire graph has to be instantiated and later searched in order to pass a basic string argument.
 
 ##### Data context
-If the arguments are to be constraint into either a single resource or a single graph, the main store can be used in order to prepare the action and provide the execution context. The argument data will sit next to the data proper, but should be shielded from external modification once execution has been started.
+If the arguments are to be constraint into either a single resource or a single graph, the main store can be used in order to prepare the action and provide the execution context. The argument data will sit next to the data, but should be shielded from external modification once execution has been started.
 
 Pros:
 - Uses already present objects; the store is already instantiated and made available to each middleware for access, which would reduce the arguments list to a single IRI. A blank node for application actions, a named node for server-prepared actions, or a data-less named node for methods without arguments (though hard to discern when the action should be resolved).
