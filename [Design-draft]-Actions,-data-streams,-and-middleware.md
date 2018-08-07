@@ -1,3 +1,13 @@
+
+## Use cases
+- Implementing (virtual) resource executors (current schema:action system, logout, etc.)
+- Logging data requests
+- Batching data requests
+- Create side-effects / [chain](https://github.com/fletcher91/chain) implementation?
+- Cross-thread/worker communication and processing
+- Consistent transformation of server-provided data (i.e. namespace transformation, local counter-cache generation)
+- Downstream resource update notifications
+
 ## Current RDFlib implementation
 RDFlib allows for actions to be executed on certain data changes, called `propertyActions`. These are callback which can be registered for when statements containing predefined predicate IRI's enter the store. This allows for reasoning on triple-level data and other operations on new data.
 
@@ -18,15 +28,6 @@ Possible functional signature:
 
 Possible observable/rxjs signature:
 - `(store: LinkedRenderStore|IndexedFormula) => (nextPipe: Observable) => value$`
-
-Use cases:
- - Implementing (virtual) resource executors (current schema:action system, logout)
- - Logging data requests
- - Batching data requests
- - Create side-effects / [chain](https://github.com/fletcher91/chain) implementation?
- - Cross-thread/worker communication and processing.
- - Consistent transformation of server-provided data (i.e. namespace transformation, local counter-cache generation).
- - Replace current middleware with redux-observable epic - So we can push version actions via a uniform interface
 
 Replaced LRS method entrypoints:
  - getEntity
