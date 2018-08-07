@@ -36,7 +36,7 @@ When using streaming parsers, the results would be introduced into the store one
 
 There might be an option to define two middleware types, streaming and block middleware. The streaming middleware takes a triple stream and are run while data is entering the store, the block middleware are run after a transaction has been parsed but before it is committed. This however requires the ability to run (possibly parallel) transactions, support for which (to the best of my knowledge) is lacking.
 
-### Stacking - example
+### Stacking; example
 Since rdflib support is not assumed, these are Link/ontola specific, the `DataProcessor` and `RDFStore` are wrappers around `Fetcher` and `IndexedFormula` respectively. 
 
 Development-only middlewares are denoted with the capital letter d.
@@ -58,7 +58,7 @@ Where
 - The Linked-Delta handler automatically processes all [linked-delta graph](https://github.com/argu-co/linked-delta) triples.
 - The RDFStore commits triples to the store, possibly with transaction management.
 
-### Stacking - functional considerations
+### Stacking; functional considerations
 Should each middleware call the next like in redux/express/koa, or should the stack be predetermined?
 
 When using a (classical) next-call based approach, each middleware is responsible for calling the `next` function. In redux, the middleware is expected to pass the current value. Opposite from koa, where each middleware seems to have pre-bound arguments to ensure consistency (arguably against a small run-time cost) in which state changes are mediated via a context object. The redux model allows any middleware to propagate ad-hoc events.
