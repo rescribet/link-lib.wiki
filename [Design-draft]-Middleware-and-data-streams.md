@@ -14,12 +14,10 @@ The most simple solution is allowing the action handler to be swapped by the end
 Maybe `execActionByIRI` just inputs the IRI+args into a pipeline of connected middlewares. Each middleware in turn may transform the input and pass the result to the next middleware.
 
 Possible functional signature:
-- rdflib: (store IndexedFormula) => (next: Function) => Promise
-- link: (store LinkedRenderStore) => (next: Function) => Promise
+- `(store LinkedRenderStore|IndexedFormula) => (next: Function) => Promise`
 
 Possible observable/rxjs signature:
-- rdflib: (store: IndexedFormula) => (nextPipe: Observable) => value$;
-- link: (store: LinkedRenderStore) => (nextPipe: Observable) => value$;
+- `(store: LinkedRenderStore|IndexedFormula) => (nextPipe: Observable) => value$`
 
 Use cases:
  - Implementing (virtual) resource executors (current schema:action system, logout)
@@ -30,7 +28,7 @@ Use cases:
  - Consistent transformation of server-provided data (i.e. namespace transformation, local counter-cache generation).
  - Replace current middleware with redux-observable epic - So we can push version actions via a uniform interface
 
-Replaced method entrypoints:
+Replaced LRS method entrypoints:
  - getEntity
  - execActionByIRI
  - parseResponse?
