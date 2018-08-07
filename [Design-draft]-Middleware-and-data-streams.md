@@ -13,7 +13,13 @@ The most simple solution is allowing the action handler to be swapped by the end
 
 Maybe `execActionByIRI` just inputs the IRI+args into a pipeline of connected middlewares. Each middleware in turn may transform the input and pass the result to the next middleware.
 
-Possible signature: (lrs: LinkedRenderStore) => (nextPipe: Observable) => value$;
+Possible functional signature:
+- rdflib: (store IndexedFormula) => (next: Function) => Promise
+- link: (store LinkedRenderStore) => (next: Function) => Promise
+
+Possible observable/rxjs signature:
+- rdflib: (store: IndexedFormula) => (nextPipe: Observable) => value$;
+- link: (store: LinkedRenderStore) => (nextPipe: Observable) => value$;
 
 Use cases:
  - Implementing (virtual) resource executors (current schema:action system, logout)
