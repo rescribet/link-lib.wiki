@@ -38,7 +38,7 @@ We diverge a little from schema here by using <schema:url> over <schema:urlTempl
 
 ## Setting up the request
 
-The only part missing (for non-trivial requests) is the actual body. The graph is created from a plain JS object passed to the function (call the low-level function in `LinkedDataAPI` directly to pass a custom graph). How to resolve the appropriate fields in the object is currently unspecified. Though SHACL shapes seem like a good candidate.
+The only part missing (for non-trivial requests) is the actual body. The graph is created from a plain JS object passed to the function (call the low-level function in `LinkedDataAPI` directly to pass a custom graph). Resolving the actual fields isn't documented yet, we're using SHACL shapes linked to under the <ll:actionBody> property from the parent <schema:EntryPoint>.
 
 So lets execute our function with an object with an attached file;
 
