@@ -103,7 +103,7 @@ Content-Type: application/trig
 @prefix schema: <http://schema.org/> .
 @prefix ex: <http://example.org/ns#> .
 
-<http://purl.org/link-lib/add> {
+<http://purl.org/linked-delta/add> {
     <https://example.org/pictures/203165>
       rdf:type schema:MediaObject ;
       schema:name "My everest picture" ;
@@ -120,7 +120,7 @@ Content-Type: application/trig
       ex:pictures <https://example.org/people/584329/pictures> .
 }
 
-<http://purl.org/link-lib/replace> {
+<http://purl.org/linked-delta/replace> {
     <https://example.org/location/everest/pictures>
       hydra:totalItems 42 .
 }
