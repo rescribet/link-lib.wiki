@@ -1,0 +1,1 @@
+`/.well-known/trusted_data_modules` contains a list of data browser modules formatted js files, so the server hosting the resources can provide a set of modules which it trusts to render its data.
