@@ -4,7 +4,7 @@ Packages have been created to import an existing applications into mash, but als
 
 | Property        | Value         | Description |
 |-----------------|---------------|-------------|
-| rdf:type        | ll:Package    | ll:Package is the class of link packages |
+| rdf:type        | <ll:Package>  | ll:Package is the class of link packages |
 | ll:npmLabel     | xsd:string    | The package name on npm |
 | ll:npmVersion   | xsd:string    | The npm version number, might be expanded with selectors later |
 | ll:fileTemplate | rdfs:Resource | A resource which describes the template for a new version |
